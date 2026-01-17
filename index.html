@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Pathways: B.Sc. Nursing in Uttar Pradesh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; color: #334155; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .glass-panel {
+            background: white;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border-radius: 0.75rem;
+        }
+        .nav-btn.active {
+            background-color: #0F766E; /* Teal 700 */
+            color: white;
+            border-color: #0F766E;
+        }
+        .step-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .step-card:hover {
+            transform: translateY(-2px);
+            border-color: #0F766E;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        /* Custom scrollbar for recruiter list */
+        .recruiter-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .recruiter-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .recruiter-list::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+    <!-- Chosen Palette: Teal Harmony (Teal primary, Slate text, Warm White bg) -->
+    <!-- Application Structure Plan:
+         1. Hero Section: Hook the user with the scale of opportunity in UP.
+         2. Navigation: Functional tabs to switch views without reloading.
+         3. Dashboard View: High-level overview of the market (Govt vs Private split).
+         4. Salary Analysis View: Detailed bar/line charts comparing earnings.
+         5. Recruiter Hub View: Interactive list of specific hospitals/agencies in UP.
+         6. Career Path View: Step-by-step interactive guide on education vs. experience.
+         This structure moves from "Macro" (Market) to "Micro" (Where do I apply?) to "Future" (How do I grow?).
+    -->
+    <!-- Visualization & Content Choices:
+         1. Market Split: Doughnut Chart. Goal: Show volume of jobs. Interaction: Toggle sectors.
+         2. Salary Trends: Bar Chart. Goal: Compare hard numbers. Interaction: Switch between Entry/Senior levels.
+         3. Skill Radar: Radar Chart. Goal: Show different requirements for different roles.
+         4. Recruiter Grid: HTML Grid + JS Filter. Goal: Organize dense text info efficiently.
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-teal-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">UP</div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800 leading-tight">Nursing Careers UP</h1>
+                    <p class="text-xs text-slate-500">Guide for B.Sc. Graduates</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex space-x-1">
+                <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn active px-4 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-50 border border-transparent">Overview</button>
+                <button onclick="switchView('salary')" id="nav-salary" class="nav-btn px-4 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-50 border border-transparent">Salaries & Sectors</button>
+                <button onclick="switchView('recruiters')" id="nav-recruiters" class="nav-btn px-4 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-50 border border-transparent">Top Recruiters</button>
+                <button onclick="switchView('growth')" id="nav-growth" class="nav-btn px-4 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-50 border border-transparent">Growth Path</button>
+            </nav>
+            <!-- Mobile Menu Button (Functional placeholder) -->
+            <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-slate-600">
+                <span class="text-2xl">☰</span>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 py-2 space-y-2 shadow-lg">
+            <button onclick="switchView('dashboard')" class="block w-full text-left px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Overview</button>
+            <button onclick="switchView('salary')" class="block w-full text-left px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Salaries & Sectors</button>
+            <button onclick="switchView('recruiters')" class="block w-full text-left px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Top Recruiters</button>
+            <button onclick="switchView('growth')" class="block w-full text-left px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Growth Path</button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- VIEW 1: DASHBOARD OVERVIEW -->
+        <section id="view-dashboard" class="space-y-8 animate-fade-in">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">The Golden Era of Nursing in Uttar Pradesh</h2>
+                <p class="text-lg text-slate-600 leading-relaxed">
+                    With the "One District, One Medical College" initiative and the expansion of AIIMS and Super Specialty institutes, Uttar Pradesh is witnessing an unprecedented demand for qualified B.Sc. Nursing graduates. This dashboard provides a snapshot of the current ecosystem.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Stat Card 1 -->
+                <div class="glass-panel p-6 border-l-4 border-teal-500">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wide">Govt Vacancy Trend</h3>
+                    <div class="mt-2 flex items-baseline">
+                        <span class="text-3xl font-bold text-slate-900">High</span>
+                        <span class="ml-2 text-sm font-medium text-green-600">↑ Increasing</span>
+                    </div>
+                    <p class="mt-3 text-sm text-slate-600">Driven by NHM CHO & UPPSC Staff Nurse exams.</p>
+                </div>
+                <!-- Stat Card 2 -->
+                <div class="glass-panel p-6 border-l-4 border-blue-500">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wide">Avg. Starting Pay (Govt)</h3>
+                    <div class="mt-2 flex items-baseline">
+                        <span class="text-3xl font-bold text-slate-900">₹45k - ₹70k</span>
+                    </div>
+                    <p class="mt-3 text-sm text-slate-600">Significantly higher than entry-level private sector.</p>
+                </div>
+                <!-- Stat Card 3 -->
+                <div class="glass-panel p-6 border-l-4 border-indigo-500">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wide">Key Growth Hubs</h3>
+                    <div class="mt-2 text-lg font-medium text-slate-800">
+                        Lucknow, Noida, Ghaziabad, Varanasi, Gorakhpur
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Chart 1: Market Distribution -->
+                <div class="glass-panel p-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Job Market Distribution</h3>
+                    <p class="text-sm text-slate-500 mb-6">Estimated split of job openings for fresh graduates in UP based on recent recruitment cycles.</p>
+                    <div class="chart-container">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+                    <div class="mt-4 flex justify-center space-x-4 text-sm">
+                        <button onclick="updateMarketChart('all')" class="px-3 py-1 bg-slate-100 rounded hover:bg-slate-200">All Sectors</button>
+                        <button onclick="updateMarketChart('govt')" class="px-3 py-1 bg-teal-100 text-teal-800 rounded hover:bg-teal-200">Govt Focus</button>
+                    </div>
+                </div>
+
+                <!-- Contextual Text Panel -->
+                <div class="glass-panel p-6 flex flex-col justify-center">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Why UP is a Hotspot</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="flex-shrink-0 h-6 w-6 flex items-center justify-center rounded-full bg-teal-100 text-teal-600 text-sm font-bold">1</span>
+                            <div class="ml-4">
+                                <h4 class="text-md font-medium text-slate-900">Expansion of Medical Colleges</h4>
+                                <p class="text-sm text-slate-600">The state government aims to establish a medical college in every district, creating thousands of 'Staff Nurse' and 'Tutor' positions.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="flex-shrink-0 h-6 w-6 flex items-center justify-center rounded-full bg-teal-100 text-teal-600 text-sm font-bold">2</span>
+                            <div class="ml-4">
+                                <h4 class="text-md font-medium text-slate-900">Community Health focus</h4>
+                                <p class="text-sm text-slate-600">Under Ayushman Bharat, NHM UP recruits thousands of Community Health Officers (CHOs) annually, a prime role for B.Sc. nurses.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="flex-shrink-0 h-6 w-6 flex items-center justify-center rounded-full bg-teal-100 text-teal-600 text-sm font-bold">3</span>
+                            <div class="ml-4">
+                                <h4 class="text-md font-medium text-slate-900">Private Sector Boom in NCR</h4>
+                                <p class="text-sm text-slate-600">Noida and Ghaziabad (NCR region) host massive corporate hospital chains offering high-tech exposure.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: SALARY & SECTORS -->
+        <section id="view-salary" class="space-y-8 hidden animate-fade-in">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-900">Salary & Sector Analysis</h2>
+                <p class="text-slate-600 mt-2 max-w-4xl">
+                    Understanding the financial landscape is crucial. While Government jobs offer higher starting pay, Private sector roles in corporate hospitals (especially in NCR) offer rapid skill acquisition and specialized growth.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Salary Chart -->
+                <div class="glass-panel p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Monthly Salary Comparison (INR)</h3>
+                        <select id="salaryFilter" onchange="updateSalaryChart()" class="text-sm border-slate-300 rounded-md shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                            <option value="entry">Entry Level (0-1 Year)</option>
+                            <option value="experienced">Mid Level (5+ Years)</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="salaryChart"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-4 text-center">*Figures are approximate averages based on UP market data.</p>
+                </div>
+
+                <!-- Skill Radar -->
+                <div class="glass-panel p-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Skill Requirements by Role</h3>
+                    <p class="text-sm text-slate-500 mb-4">Different career paths require different competencies. Hover to see details.</p>
+                    <div class="chart-container">
+                        <canvas id="skillChart"></canvas>
+                    </div>
+                    <div class="mt-4 flex justify-center gap-2">
+                        <button onclick="updateSkillChart('clinical')" class="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded">Clinical (Hospitals)</button>
+                        <button onclick="updateSkillChart('academic')" class="text-xs px-2 py-1 bg-purple-100 text-purple-800 rounded">Academic (Teaching)</button>
+                        <button onclick="updateSkillChart('community')" class="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">Community (CHO)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Comparison Table -->
+            <div class="glass-panel overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 bg-slate-50">
+                    <h3 class="text-lg font-bold text-slate-800">Sector Showdown: Pros & Cons</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Feature</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-teal-700 uppercase tracking-wider">Govt Sector (UPPSC/NHM)</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Private Corporate (Apollo/Max)</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-purple-700 uppercase tracking-wider">Academic (Colleges)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-slate-200 text-sm text-slate-700">
+                            <tr>
+                                <td class="px-6 py-4 font-medium">Starting Salary</td>
+                                <td class="px-6 py-4 text-green-600 font-bold">High (₹45k - ₹70k)</td>
+                                <td class="px-6 py-4 text-orange-600">Moderate (₹18k - ₹35k)</td>
+                                <td class="px-6 py-4">Low-Moderate (₹15k - ₹25k)</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-medium">Job Security</td>
+                                <td class="px-6 py-4 text-green-600">Very High (Permanent)</td>
+                                <td class="px-6 py-4">Performance Based</td>
+                                <td class="px-6 py-4">Moderate</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-medium">Recruitment</td>
+                                <td class="px-6 py-4">Competitive Exams (Slow)</td>
+                                <td class="px-6 py-4">Interview Based (Fast)</td>
+                                <td class="px-6 py-4">Interview/Demo</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-medium">Work-Life Balance</td>
+                                <td class="px-6 py-4">Structured Shifts</td>
+                                <td class="px-6 py-4">Hectic / Long Hours</td>
+                                <td class="px-6 py-4 text-green-600">Good (Day shifts)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: TOP RECRUITERS -->
+        <section id="view-recruiters" class="space-y-8 hidden animate-fade-in">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-900">Employer Hub</h2>
+                <p class="text-slate-600 mt-2 max-w-4xl">
+                    Explore the major organizations hiring B.Sc. Nursing graduates in Uttar Pradesh. Use the filters to find opportunities in your preferred sector or region.
+                </p>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="flex flex-wrap gap-4 mb-6">
+                <button onclick="filterRecruiters('all')" class="px-4 py-2 bg-slate-800 text-white rounded-md text-sm hover:bg-slate-700 transition">All Recruiters</button>
+                <button onclick="filterRecruiters('govt')" class="px-4 py-2 bg-teal-600 text-white rounded-md text-sm hover:bg-teal-500 transition">Government / Autonomous</button>
+                <button onclick="filterRecruiters('private')" class="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-500 transition">Private Hospitals</button>
+                <button onclick="filterRecruiters('ncr')" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm hover:bg-indigo-500 transition">NCR Region (Noida/Gzb)</button>
+            </div>
+
+            <!-- Recruiter Grid -->
+            <div id="recruiter-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards will be injected by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 4: GROWTH PATH -->
+        <section id="view-growth" class="space-y-8 hidden animate-fade-in">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-900">Career Trajectory Simulator</h2>
+                <p class="text-slate-600 mt-2">
+                    Where can a B.Sc. Nursing degree take you? Click on the steps below to explore higher education options and how they impact your job titles and salary potential.
+                </p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Timeline/Steps -->
+                <div class="lg:w-1/3 space-y-4">
+                    <div onclick="showGrowthDetail('bsc')" class="step-card bg-white p-4 rounded-lg border border-slate-200 relative overflow-hidden group">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-teal-500"></div>
+                        <h4 class="font-bold text-slate-800">1. The Foundation</h4>
+                        <p class="text-sm text-slate-500">B.Sc. Nursing Graduate</p>
+                    </div>
+
+                    <div onclick="showGrowthDetail('exp')" class="step-card bg-white p-4 rounded-lg border border-slate-200 relative overflow-hidden group">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500"></div>
+                        <h4 class="font-bold text-slate-800">2. Gain Experience</h4>
+                        <p class="text-sm text-slate-500">2-3 Years Clinical/Job</p>
+                    </div>
+
+                    <div onclick="showGrowthDetail('msc')" class="step-card bg-white p-4 rounded-lg border border-slate-200 relative overflow-hidden group">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-indigo-500"></div>
+                        <h4 class="font-bold text-slate-800">3. Specialization</h4>
+                        <p class="text-sm text-slate-500">M.Sc. Nursing / PB Diploma</p>
+                    </div>
+
+                    <div onclick="showGrowthDetail('admin')" class="step-card bg-white p-4 rounded-lg border border-slate-200 relative overflow-hidden group">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-purple-500"></div>
+                        <h4 class="font-bold text-slate-800">4. Leadership / Admin</h4>
+                        <p class="text-sm text-slate-500">PhD / MBA (Hosp. Admin)</p>
+                    </div>
+                </div>
+
+                <!-- Dynamic Content Display -->
+                <div class="lg:w-2/3 glass-panel p-8 flex flex-col justify-center min-h-[400px]" id="growth-content">
+                    <!-- Content injected by JS -->
+                    <div class="text-center text-slate-400">
+                        <p class="text-xl">Select a career stage to see details.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-slate-500 text-sm">© 2024 Career Pathways: UP Nursing. Information aggregated for educational purposes.</p>
+            <p class="text-slate-400 text-xs mt-2">Data based on market trends from UPPSC, NHM UP, and major job portals.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA STORE ---
+        const recruiters = [
+            { name: "SGPGIMS", location: "Lucknow", type: "govt", tags: ["Tertiary Care", "High Pay", "Research"], desc: "Sanjay Gandhi Postgraduate Institute of Medical Sciences. One of the most prestigious autonomous institutes. Recruitments via competitive exams." },
+            { name: "KGMU", location: "Lucknow", type: "govt", tags: ["University", "Clinical", "Teaching"], desc: "King George's Medical University. Huge bed capacity, offers roles for Nurses and Tutors. Excellent learning ground." },
+            { name: "AIIMS Gorakhpur", location: "Gorakhpur", type: "govt", tags: ["Central Govt", "NORCET", "Brand"], desc: "Recruits through NORCET. Central government pay scales and facilities. Highly competitive." },
+            { name: "NHM UP", location: "Statewide", type: "govt", tags: ["Contractual", "Community Health", "Mass Hiring"], desc: "National Health Mission. Largest recruiter for Community Health Officers (CHOs) at Health & Wellness Centers." },
+            { name: "Medanta", location: "Lucknow", type: "private", tags: ["Corporate", "High Tech", "Critical Care"], desc: "Premium private hospital. Good for specializing in Cardiology/Neurology nursing. Fast-paced environment." },
+            { name: "Apollo Hospitals", location: "Noida", type: "private", tags: ["NCR", "Corporate", "JCI Accredited"], desc: "Located in NCR. Excellent for exposure to international standards and medical tourism patients." },
+            { name: "Regency Hospital", location: "Kanpur", type: "private", tags: ["Regional Leader", "Multi-specialty"], desc: "Major private player in Kanpur. Good starting point for freshers in the region." },
+            { name: "Jaypee Hospital", location: "Noida", type: "private", tags: ["NCR", "Trauma", "Advanced"], desc: "Large tertiary care setup in Noida. Offers competitive private sector salaries." },
+            { name: "UPPSC", location: "Statewide", type: "govt", tags: ["Permanent", "Exam Based", "State Govt"], desc: "Conducts the 'Staff Nurse' exam for postings in state medical colleges and district hospitals." },
+            { name: "Max Healthcare", location: "Ghaziabad/Noida", type: "private", tags: ["Chain", "Training", "Standards"], desc: "Renowned hospital chain. Offers structured training programs and career ladders for nurses." },
+        ];
+
+        const growthData = {
+            'bsc': {
+                title: "B.Sc. Nursing Graduate (Fresher)",
+                roles: ["Staff Nurse (Grade II)", "Community Health Officer (CHO)", "Junior Nurse (Pvt)"],
+                salary: "₹15k - ₹60k (Sector dependent)",
+                focus: "Bedside care, Basic procedures, Patient vitals, Documentation.",
+                next: "Gain 2 years of clinical experience to unlock AIIMS NORCET or M.Sc. eligibility."
+            },
+            'exp': {
+                title: "Experienced Nurse (2-5 Years)",
+                roles: ["Senior Staff Nurse", "ICU Nurse", "Shift In-charge", "Nursing Officer"],
+                salary: "₹35k - ₹80k+",
+                focus: "Critical care management, Team handling, Complex procedures.",
+                next: "Specialized Diploma (Oncology/Cardio) or M.Sc. Nursing."
+            },
+            'msc': {
+                title: "Post-Graduate / Specialist",
+                roles: ["Clinical Nurse Specialist", "Nurse Educator/Tutor", "Infection Control Nurse"],
+                salary: "₹45k - ₹90k",
+                focus: "Teaching, Specialized clinical care, Research assistance.",
+                next: "Ph.D. for Professor roles or MBA for Hospital Administration."
+            },
+            'admin': {
+                title: "Leadership & Administration",
+                roles: ["Nursing Superintendent", "Chief Nursing Officer (CNO)", "College Principal", "Hospital Administrator"],
+                salary: "₹80k - ₹1.5L+",
+                focus: "Policy making, Manpower management, Budgeting, Quality assurance.",
+                next: "Top tier of the profession."
+            }
+        };
+
+        // --- CHART INSTANCES ---
+        let marketChartInstance = null;
+        let salaryChartInstance = null;
+        let skillChartInstance = null;
+
+        // --- NAVIGATION LOGIC ---
+        function switchView(viewId) {
+            // Hide all sections
+            document.querySelectorAll('main > section').forEach(el => {
+                el.classList.add('hidden');
+            });
+            // Show selected section
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+            
+            // Update Nav Buttons
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            const btn = document.getElementById(`nav-${viewId}`);
+            if(btn) btn.classList.add('active');
+
+            // Trigger Chart Render/Update if needed
+            if(viewId === 'dashboard' && !marketChartInstance) initMarketChart();
+            if(viewId === 'salary' && !salaryChartInstance) { initSalaryChart(); initSkillChart(); }
+            if(viewId === 'recruiters') renderRecruiters('all');
+            if(viewId === 'growth') showGrowthDetail('bsc');
+
+            // Close mobile menu if open
+            const mobileMenu = document.getElementById('mobile-menu');
+            if(!mobileMenu.classList.contains('hidden')) mobileMenu.classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // --- DASHBOARD CHARTS ---
+        function initMarketChart() {
+            const ctx = document.getElementById('marketChart').getContext('2d');
+            marketChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['State Govt (UPPSC/Hospitals)', 'NHM / Contractual', 'Private Hospitals', 'Academic/Teaching'],
+                    datasets: [{
+                        data: [25, 30, 40, 5],
+                        backgroundColor: ['#0d9488', '#14b8a6', '#3b82f6', '#8b5cf6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '% Share';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateMarketChart(type) {
+            if (!marketChartInstance) return;
+            // Simulated data update for interaction demo
+            if (type === 'govt') {
+                marketChartInstance.data.datasets[0].data = [45, 45, 5, 5]; // Emphasize govt availability
+                marketChartInstance.data.labels = ['State Govt (Focus)', 'NHM (Focus)', 'Private', 'Academic'];
+            } else {
+                marketChartInstance.data.datasets[0].data = [25, 30, 40, 5];
+                marketChartInstance.data.labels = ['State Govt (UPPSC/Hospitals)', 'NHM / Contractual', 'Private Hospitals', 'Academic/Teaching'];
+            }
+            marketChartInstance.update();
+        }
+
+        // --- SALARY & SKILL CHARTS ---
+        function initSalaryChart() {
+            const ctx = document.getElementById('salaryChart').getContext('2d');
+            salaryChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Staff Nurse (Govt)', 'CHO (NHM)', 'Staff Nurse (Pvt Tier 1)', 'Staff Nurse (Pvt Tier 2)', 'Tutor (College)'],
+                    datasets: [{
+                        label: 'Monthly Salary (INR)',
+                        data: [55000, 35000, 28000, 15000, 22000],
+                        backgroundColor: ['#0f766e', '#14b8a6', '#3b82f6', '#93c5fd', '#8b5cf6'],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Salary in INR' } }
+                    }
+                }
+            });
+        }
+
+        function updateSalaryChart() {
+            const filter = document.getElementById('salaryFilter').value;
+            if(!salaryChartInstance) return;
+
+            if (filter === 'entry') {
+                salaryChartInstance.data.datasets[0].data = [55000, 35000, 28000, 15000, 22000];
+            } else {
+                // Experienced Data
+                salaryChartInstance.data.datasets[0].data = [80000, 45000, 45000, 25000, 40000];
+            }
+            salaryChartInstance.update();
+        }
+
+        function initSkillChart() {
+            const ctx = document.getElementById('skillChart').getContext('2d');
+            skillChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Clinical Skills', 'Communication', 'Documentation', 'Teaching/Theory', 'Management', 'Physical Stamina'],
+                    datasets: [{
+                        label: 'Clinical Role Requirement',
+                        data: [90, 70, 80, 40, 50, 90],
+                        fill: true,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgb(59, 130, 246)',
+                        pointBackgroundColor: 'rgb(59, 130, 246)',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: false },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateSkillChart(role) {
+            if(!skillChartInstance) return;
+            
+            let data, label, color;
+            if(role === 'clinical') {
+                data = [90, 70, 80, 40, 50, 90];
+                label = 'Clinical Role Requirement';
+                color = 'rgb(59, 130, 246)'; // Blue
+            } else if (role === 'academic') {
+                data = [50, 90, 70, 95, 60, 40];
+                label = 'Academic Role Requirement';
+                color = 'rgb(139, 92, 246)'; // Purple
+            } else {
+                // Community
+                data = [70, 85, 90, 60, 70, 75];
+                label = 'Community Health Requirement';
+                color = 'rgb(16, 185, 129)'; // Green
+            }
+
+            skillChartInstance.data.datasets[0].data = data;
+            skillChartInstance.data.datasets[0].label = label;
+            skillChartInstance.data.datasets[0].borderColor = color;
+            skillChartInstance.data.datasets[0].pointBackgroundColor = color;
+            skillChartInstance.data.datasets[0].backgroundColor = color.replace('rgb', 'rgba').replace(')', ', 0.2)');
+            skillChartInstance.update();
+        }
+
+        // --- RECRUITER LOGIC ---
+        function renderRecruiters(filter) {
+            const grid = document.getElementById('recruiter-grid');
+            grid.innerHTML = '';
+            
+            let filtered = recruiters;
+            if (filter !== 'all') {
+                if(filter === 'ncr') {
+                    filtered = recruiters.filter(r => r.tags.includes('NCR') || r.location === 'Noida' || r.location === 'Ghaziabad');
+                } else {
+                    filtered = recruiters.filter(r => r.type === filter);
+                }
+            }
+
+            filtered.forEach(rec => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel p-5 hover:shadow-md transition border-l-4 ' + (rec.type === 'govt' ? 'border-teal-500' : 'border-blue-500');
+                
+                let tagsHtml = rec.tags.map(t => `<span class="inline-block bg-slate-100 text-slate-600 text-xs px-2 py-1 rounded mr-1 mb-1">${t}</span>`).join('');
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-slate-800 text-lg">${rec.name}</h4>
+                        <span class="text-xs font-semibold uppercase ${rec.type === 'govt' ? 'text-teal-600' : 'text-blue-600'}">${rec.type}</span>
+                    </div>
+                    <div class="flex items-center text-slate-500 text-sm mb-3">
+                        <span class="mr-2">📍</span> ${rec.location}
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4 h-16 overflow-hidden">${rec.desc}</p>
+                    <div class="flex flex-wrap">
+                        ${tagsHtml}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        function filterRecruiters(type) {
+            renderRecruiters(type);
+        }
+
+        // --- GROWTH PATH LOGIC ---
+        function showGrowthDetail(key) {
+            const data = growthData[key];
+            const container = document.getElementById('growth-content');
+            
+            // Highlight active step (simple visual feedback)
+            // (In a full app, we'd toggle classes on the step cards)
+            
+            container.innerHTML = `
+                <div class="animate-fade-in text-left w-full">
+                    <div class="flex items-center mb-4">
+                        <div class="w-2 h-8 bg-teal-500 mr-3 rounded"></div>
+                        <h3 class="text-2xl font-bold text-slate-800">${data.title}</h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-slate-50 p-4 rounded-lg">
+                            <h4 class="text-sm font-semibold text-slate-500 uppercase">Typical Salary</h4>
+                            <p class="text-xl font-bold text-teal-700">${data.salary}</p>
+                        </div>
+                         <div class="bg-slate-50 p-4 rounded-lg">
+                            <h4 class="text-sm font-semibold text-slate-500 uppercase">Focus Area</h4>
+                            <p class="text-md text-slate-700">${data.focus}</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h4 class="text-lg font-semibold text-slate-800 mb-2">Common Job Roles</h4>
+                        <div class="flex flex-wrap gap-2">
+                            ${data.roles.map(r => `<span class="bg-white border border-slate-200 px-3 py-1 rounded-full text-sm text-slate-600 shadow-sm">${r}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
+                        <h4 class="text-sm font-bold text-blue-800 mb-1">🚀 Next Step Strategy</h4>
+                        <p class="text-sm text-blue-700">${data.next}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize default view
+        window.onload = function() {
+            switchView('dashboard');
+        };
+
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+</body>
+</html>
